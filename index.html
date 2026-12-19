@@ -41,8 +41,8 @@ main{max-width:640px;margin:0 auto;padding:0 14px 28px}
 .card img.ok{opacity:1}
 .card .load{position:absolute;color:var(--mute);font-size:14px}
 .stamp{position:absolute;top:22px;padding:6px 14px;border:3px solid;border-radius:8px;font-weight:700;font-size:20px;opacity:0;transform:rotate(-12deg);background:rgba(0,0,0,.35)}
-.stamp.l{left:18px;color:var(--like);border-color:var(--like)}
-.stamp.r{right:18px;color:var(--nope);border-color:var(--nope);transform:rotate(12deg)}
+.stamp.l{left:18px;color:var(--nope);border-color:var(--nope)}
+.stamp.r{right:18px;color:var(--like);border-color:var(--like);transform:rotate(12deg)}
 .info{min-height:52px;text-align:center}
 .info h3{font-size:19px}
 .info p{margin:2px 0 0;color:var(--mute);font-size:14px}
@@ -91,17 +91,17 @@ textarea{width:100%;min-height:90px;background:#0f1513;color:var(--ink);border:1
 </nav>
 <main>
   <section class="view on" id="v-swipe">
-    <div class="meta"><span id="prog">0 von 0</span><span>← gefällt mir · nicht →</span></div>
+    <div class="meta"><span id="prog">0 von 0</span><span>← nicht · gefällt mir →</span></div>
     <div class="bar"><i id="progbar"></i></div>
     <div class="stage" id="stage"></div>
     <div class="info" id="info"></div>
     <div class="btns">
-      <button class="big like" id="b-like" aria-label="Gefällt mir">♥</button>
+      <button class="big nope" id="b-nope" aria-label="Gefällt mir nicht">✕</button>
       <button class="small" id="b-undo">↶ Zurück</button>
       <button class="small" id="b-peek">Info</button>
-      <button class="big nope" id="b-nope" aria-label="Gefällt mir nicht">✕</button>
+      <button class="big like" id="b-like" aria-label="Gefällt mir">♥</button>
     </div>
-    <p class="hint">Wisch nach <b>links</b>, wenn dir ein Bild gefällt, und nach <b>rechts</b>, wenn nicht. Künstler und Epoche bleiben verborgen, damit nur das Bild zählt; unter „Info“ kannst du nachsehen.</p>
+    <p class="hint">Wisch nach <b>rechts</b>, wenn dir ein Bild gefällt, und nach <b>links</b>, wenn nicht. Künstler und Epoche bleiben verborgen, damit nur das Bild zählt; unter „Info“ kannst du nachsehen.</p>
   </section>
 
   <section class="view" id="v-rate">
@@ -191,7 +191,7 @@ function renderSwipe(){
   if(st.pos>=st.order.length){cur=null;stage.innerHTML='<div class="empty"><h2>Alle Bilder gesehen</h2><p>Jetzt deine Favoriten unter „Bewerten“ mit Sternen versehen.</p></div>';return}
   const w=W[st.order[st.pos]];cur=w;
   const c=document.createElement('div');c.className='card';
-  c.innerHTML='<span class="load">Bild lädt …</span><img alt="" referrerpolicy="no-referrer"><span class="stamp l">GEFÄLLT</span><span class="stamp r">NICHT</span>';
+  c.innerHTML='<span class="load">Bild lädt …</span><img alt="" referrerpolicy="no-referrer"><span class="stamp l">NICHT</span><span class="stamp r">GEFÄLLT</span>';
   stage.appendChild(c);
   const im=c.querySelector('img');
   im.addEventListener('load',()=>{const l=c.querySelector('.load');if(l)l.remove()});
@@ -212,7 +212,7 @@ function decide(v){
   const w=cur,c=$('stage').querySelector('.card');
   st.s[w[2]]=v;st.hist.push(w[2]);if(st.hist.length>50)st.hist.shift();save();
   toast((v==='l'?'♥ ':'✕ ')+AR[w[1]][0]+' · '+EP[w[0]][0]);
-  const dx=v==='l'?-1:1;
+  const dx=v==='l'?1:-1;
   if(c){c.style.transition='transform .28s ease-in,opacity .28s';c.style.transform='translateX('+(dx*130)+'%) rotate('+(dx*18)+'deg)';c.style.opacity='0'}
   setTimeout(()=>{busy=false;renderSwipe()},c?240:0);
 }
@@ -224,7 +224,7 @@ function drag(c){
     c.style.transform='translate('+dx+'px,'+(dy*.2)+'px) rotate('+(dx/18)+'deg)';
     L.style.opacity=Math.max(0,Math.min(1,-dx/90));R.style.opacity=Math.max(0,Math.min(1,dx/90))});
   const end=()=>{if(x0===null)return;x0=null;
-    if(dx<-90)decide('l');else if(dx>90)decide('n');
+    if(dx>90)decide('l');else if(dx<-90)decide('n');
     else{c.style.transition='transform .2s';c.style.transform='';L.style.opacity=0;R.style.opacity=0}};
   c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
 }
@@ -241,7 +241,7 @@ function buildQueue(){const L=liked();rq=L.filter(w=>st.s[w[2]]==='l').concat(L.
 function renderRate(){
   updateCounts();
   const stage=$('rstage');stage.innerHTML='';$('rinfo').innerHTML='';$('stars').innerHTML='';
-  if(!rq.length){stage.innerHTML='<div class="empty"><h2>Noch keine Favoriten</h2><p>Wisch zuerst unter „Entdecken“ ein paar Bilder nach links.</p></div>';$('rprog').textContent='';return}
+  if(!rq.length){stage.innerHTML='<div class="empty"><h2>Noch keine Favoriten</h2><p>Wisch zuerst unter „Entdecken“ ein paar Bilder nach rechts.</p></div>';$('rprog').textContent='';return}
   if(ri>=rq.length)ri=0;
   const w=rq[ri],v=st.s[w[2]];
   const open=rq.filter(x=>st.s[x[2]]==='l').length;
@@ -321,7 +321,7 @@ function show(v){
 }
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)};
 document.addEventListener('keydown',e=>{
-  if($('v-swipe').classList.contains('on')){if(e.key==='ArrowLeft')decide('l');if(e.key==='ArrowRight')decide('n')}
+  if($('v-swipe').classList.contains('on')){if(e.key==='ArrowRight')decide('l');if(e.key==='ArrowLeft')decide('n')}
   if($('v-rate').classList.contains('on')&&/^[1-5]$/.test(e.key)){const b=$('stars').children[+e.key-1];b&&b.click()}
 });
 renderSwipe();
